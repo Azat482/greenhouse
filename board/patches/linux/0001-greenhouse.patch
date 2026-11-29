@@ -1,0 +1,20 @@
+--- a/arch/arm/boot/dts/broadcom/bcm2711-rpi-4-b.dts
++++ b/arch/arm/boot/dts/broadcom/bcm2711-rpi-4-b.dts
+@@ -509,3 +509,17 @@
+ 		eth_max_speed = <&phy1>,"max-speed:0";
+ 	};
+ };
++
++/ {
++    dht11 {
++        compatible = "dht11";
++        gpios = <&gpio 17 GPIO_ACTIVE_HIGH>;
++        status = "okay";
++    };
++};
++
++&pwm {
++    pinctrl-names = "default";
++    pinctrl-0 = <&pwm0_0_gpio18>;
++    status = "okay";
++};
