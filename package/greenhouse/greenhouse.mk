@@ -1,0 +1,5 @@
+GREENHOUSE_VERSION = 1.0
+GREENHOUSE_SITE = $(BR2_EXTERNAL_GREENHOUSE_PATH)/package/greenhouse
+GREENHOUSE_SITE_METHOD = local
+
+$(eval $(cmake-package))
