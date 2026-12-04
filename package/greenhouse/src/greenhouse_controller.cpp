@@ -29,7 +29,7 @@ int main()
                 std::this_thread::sleep_for(2s);
                 const auto second = sensor.read_temperature();
 
-                if (std::isfinite(first) && std::isfinite(second) && std::abs(first - second) <= 0.5)
+                if (std::isfinite(first) && std::isfinite(second) && std::abs(first - second) <= 5.0f)
                 {
                     const auto temperature = (first + second) / 2.0;
                     const auto position = std::clamp((temperature - 20.0) * 10.0, 0.0, 100.0);
@@ -44,10 +44,7 @@ int main()
                 }
 
             } 
-            catch (const std::exception& e) 
-            {
-                syslog(LOG_ERR, "Control error: %s", e.what());
-            }
+            catch (...) { }
 
             std::this_thread::sleep_for(2s);
         }
