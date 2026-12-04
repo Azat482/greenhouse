@@ -64,7 +64,26 @@ void Motor::set_position(double percent)
 
     const auto pulse = static_cast<std::uint32_t>(min_pulse_ns_ + (max_pulse_ns_ - min_pulse_ns_) * percent / 100.0);
 
-    write(pwm_path_ / "duty_cycle", pulse);
+    std::ifstream file(pwm_path_ / "duty_cycle");
+    std::uint32_t current{};
+    if (!(file >> current))
+        throw std::runtime_error("Cannot read PWM duty cycle");
+
+    if (current == 0)
+    {
+        write(pwm_path_ / "duty_cycle", pulse);
+        return;
+    }
+
+    const auto step = std::max<std::uint32_t>(1, (max_pulse_ns_ - min_pulse_ns_) / 100);
+    while (current != pulse)
+    {
+        const auto next = current < pulse ? current + std::min(step, pulse - current) : current - std::min(step, current - pulse);
+
+        write(pwm_path_ / "duty_cycle", next);
+        current = next;
+        std::this_thread::sleep_for(std::chrono::milliseconds(20));
+    }
 }
 
 void Motor::enable()
