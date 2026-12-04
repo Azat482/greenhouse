@@ -4,19 +4,21 @@
 #include <algorithm>
 #include <chrono>
 #include <thread>
-#include <iostream>
 #include <exception>
+#include <syslog.h>
 
 using namespace std::chrono_literals;
 
 int main()
 {
+    openlog("greenhouse", LOG_PID | LOG_NDELAY | LOG_PERROR, LOG_DAEMON);
+
     try 
     {
         Motor motor("/sys/class/pwm/pwmchip0", 0); 
         Sensor sensor("/sys/bus/iio/devices/iio:device0");  
         
-        std::cout << "Greenhouse controller started" << std::endl; 
+        syslog(LOG_INFO, "Greenhouse controller started");
 
         while(true)
         {
@@ -28,12 +30,12 @@ int main()
 
                 motor.set_position(position);
 
-                std::cout << "Temperature: " << temperature << " C" << " | Position: " << position << " %" << std::endl;
+                syslog(LOG_INFO, "Temperature: %.1f C | Position: %.1f %%", temperature, position);
 
             } 
             catch (const std::exception& e) 
             {
-                std::cerr << "Control error: " << e.what() << std::endl;
+                syslog(LOG_ERR, "Control error: %s", e.what());
             }
 
             std::this_thread::sleep_for(2s);
@@ -42,7 +44,7 @@ int main()
     } 
     catch (const std::exception& e) 
     {
-        std::cerr << "Initialization error: "  << e.what() << std::endl;
+        syslog(LOG_ERR, "Initialization error: %s", e.what());
         return 1;
     }
 }

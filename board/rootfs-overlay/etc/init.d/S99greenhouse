@@ -4,16 +4,25 @@ PID_PATH="/run/greenhouse.pid"
 FILENAME=$(basename "$0")
 
 do_start() {
-	start-stop-daemon -S -b -p $PID_PATH -m -x /usr/bin/greenhouse
-
-	echo "Greenhouse controller started" | logger -s -t "$FILENAME" -p daemon.err
+	start-stop-daemon -S -b -p "$PID_PATH" -m -x /usr/bin/greenhouse
+	status=$?
+	if [ "$status" -eq 0 ]; then
+		logger -s -t "$FILENAME" -p daemon.info "Greenhouse controller start requested"
+	else
+		logger -s -t "$FILENAME" -p daemon.err "Failed to start greenhouse controller"
+	fi
+	return "$status"
 }
 
 do_stop() {
 	start-stop-daemon -K -p "$PID_PATH" -x /usr/bin/greenhouse
-
-	echo "Greenhouse controller stopped" | logger -s -t "$FILENAME" -p daemon.err
-
+	status=$?
+	if [ "$status" -eq 0 ]; then
+		logger -s -t "$FILENAME" -p daemon.info "Greenhouse controller stop requested"
+	else
+		logger -s -t "$FILENAME" -p daemon.err "Failed to stop greenhouse controller"
+	fi
+	return "$status"
 }
 
 case "$1" in
